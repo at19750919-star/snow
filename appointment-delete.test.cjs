@@ -16,7 +16,7 @@ function loadController() {
 
 function loadGasDelete(overrides = {}) {
   const source = fs.readFileSync(gasPath, 'utf8');
-  const start = source.indexOf('function doDelete(data, sheet)');
+  const start = source.indexOf('function doDelete(data, sheet');
   const end = source.indexOf('/** =========================', start);
   assert.notEqual(start, -1, '找不到 doDelete');
   assert.notEqual(end, -1, '找不到 doDelete 結尾');
@@ -25,6 +25,8 @@ function loadGasDelete(overrides = {}) {
     getArchiveSheet_: () => null,
     clearEventsCache: () => {},
     auditLog_: () => {},
+    perfSetId_: () => {},
+    perfDuration_: () => {},
     ...overrides
   };
   vm.runInNewContext(source.slice(start, end), context);

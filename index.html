@@ -18,7 +18,7 @@
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chiron-sung-hk-webfont/css/vf.css">
 
-  <link rel="stylesheet" href="styles.css?v=242">
+  <link rel="stylesheet" href="styles.css?v=243">
 
 
 </head>
@@ -157,6 +157,11 @@
               <!-- 既有預約預設唯讀，按底部「編輯」鈕才解鎖左側預約資訊欄位 -->
 
               <div class="appointment-fields">
+                <div class="form-row appointment-field appointment-field--date">
+                  <label for="appointment_date">日期</label>
+                  <input type="date" id="appointment_date" name="appointment_date">
+                </div>
+
                 <div class="form-row appointment-field appointment-field--time">
                   <label for="hour_select">時間</label>
                   <div class="time-select-group">
@@ -2622,8 +2627,13 @@
             const startMinute = startDate.getMinutes();
             const startHour = startDate.getHours();
             populateTimeSelects(startHour, startMinute);
+            setAppointmentDateForEdit(startDate);
             updateHiddenStartTime(startDate);
             setAppointmentHeader(isBlocked ? 'blocked' : 'edit', startDate);
+            document.getElementById('appointment_date').onchange = function () {
+              updateHiddenStartTime(startDate);
+              setAppointmentHeader(isBlocked ? 'blocked' : 'edit', document.getElementById('start_time').value);
+            };
             document.getElementById('hour_select').onchange = function () {
               updateHiddenStartTime(startDate);
               setAppointmentHeader(isBlocked ? 'blocked' : 'edit', document.getElementById('start_time').value);
@@ -2714,6 +2724,34 @@
             return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}:${parts.second}+08:00`;
           }
 
+          function toTaipeiYmd(dateObj) {
+            return toTaipeiIsoForApi(dateObj).slice(0, 10);
+          }
+
+          function setAppointmentDateForEdit(baseDate) {
+            const dateInput = document.getElementById('appointment_date');
+            if (dateInput) dateInput.value = toTaipeiYmd(baseDate);
+          }
+
+          function updateHiddenStartTime(baseDate) {
+            const selectedHour = parseInt(document.getElementById('hour_select').value, 10);
+            const selectedMinute = parseInt(document.getElementById('minute_select').value, 10);
+            const dateInput = document.getElementById('appointment_date');
+            const appointmentModalEl = document.getElementById('appointmentModal');
+            const selectedYmd = appointmentModalEl && !appointmentModalEl.classList.contains('is-create')
+              ? (dateInput?.value || '')
+              : '';
+            if (/^\d{4}-\d{2}-\d{2}$/.test(selectedYmd)) {
+              const hh = String(selectedHour).padStart(2, '0');
+              const mm = String(selectedMinute).padStart(2, '0');
+              document.getElementById('start_time').value = `${selectedYmd}T${hh}:${mm}:00+08:00`;
+              return;
+            }
+            const dt = new Date(baseDate.getTime());
+            dt.setHours(selectedHour, selectedMinute, 0, 0);
+            document.getElementById('start_time').value = toTaipeiIsoForApi(dt);
+          }
+
           // 編輯／刪除時送回後端的「原本身分」：原開始時間（台北 yyyy-MM-dd HH:mm）、原設計師、原 LINE 使用者 ID。
           // 後端用它確認要動的是哪一列，同號多列時不會改到、刪到別人的預約。
           // 舊快取的事件沒有 line_user_id 欄位時不送這一項（只比時間與設計師）。
@@ -2758,14 +2796,6 @@
               if (m === minute) opt.selected = true;
               minSel.appendChild(opt);
             }
-          }
-
-          function updateHiddenStartTime(baseDate) {
-            const selectedHour = parseInt(document.getElementById('hour_select').value, 10);
-            const selectedMinute = parseInt(document.getElementById('minute_select').value, 10);
-            const dt = new Date(baseDate.getTime());
-            dt.setHours(selectedHour, selectedMinute, 0, 0);
-            document.getElementById('start_time').value = toTaipeiIsoForApi(dt);
           }
 
           function schedulePerResourceTimeAxis(delayMs = 0) {

@@ -70,14 +70,16 @@ test('新增失敗會移除暫存卡、顯示錯誤並重新抓取', async () =>
   assert.equal(e.refetches.length, 1);
 });
 
-test('編輯成功以同一正式編號替換，不留下兩張卡', async () => {
+test('編輯成功改到別天時以同一正式編號替換，舊日期不留卡', async () => {
   const e = setup(), p = payload();
-  p.action = 'edit'; p.id = '77'; p.customer_name = '改名';
-  e.addCard({ id: '77', resourceId: '1', start: p.start, end: '2026-11-25T15:25:00', title: '舊名', extendedProps: { entered_by: '原輸入人' } });
+  p.action = 'edit'; p.id = '77'; p.customer_name = '改名'; p.start = '2026-11-27T16:20:00+08:00';
+  e.addCard({ id: '77', resourceId: '1', start: '2026-11-25T15:10:00+08:00', end: '2026-11-25T15:25:00+08:00', title: '舊名', extendedProps: { entered_by: '原輸入人' } });
   const saving = e.ctx.saveAppointmentOptimistically(p, true);
   assert.equal(e.cards.size, 1);
   e.requests[0].resolve({ ok: true, json: async () => ({ status: 'success', id: 77 }) });
   assert.equal(await saving, true);
   assert.deepEqual([...e.cards.keys()], ['77']);
   assert.equal(e.cards.get('77').title, '改名');
+  assert.equal(e.cards.get('77').start.toISOString(), '2026-11-27T08:20:00.000Z');
+  assert.equal([...e.cards.values()].filter(card => card.start.toISOString().startsWith('2026-11-25')).length, 0);
 });

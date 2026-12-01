@@ -3618,7 +3618,12 @@ body #appointmentModal .settlement-section .price-item--suggested {
 
 #appointmentModal #customer-fields-left[style*="display: none"] { display: none !important; }
 
-#appointmentModal .appointment-field--time { order: 2; }
+#appointmentModal .appointment-field--date {
+  grid-column: 1 / -1;
+  order: 2;
+}
+
+#appointmentModal .appointment-field--time { order: 3; }
 
 #appointmentModal .appointment-field:has(#duration_select) { order: 3; }
 
@@ -3744,6 +3749,41 @@ body #appointmentModal .settlement-section .price-item--suggested {
   background: rgba(0, 0, 0, 0.18);
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.28);
 }
+
+#appointmentModal .appointment-field--date,
+#appointmentModal.is-edit .appointment-field--date,
+#appointmentModal.is-blocked .appointment-field--date {
+  display: flex !important;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+#appointmentModal .appointment-field--date > label {
+  flex: 0 0 68px;
+}
+
+#appointmentModal #appointment_date {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 5px 12px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.18) !important;
+  color: #ffffff !important;
+  color-scheme: dark;
+  font-family: var(--font-display);
+  font-size: clamp(16px, 2.3vw, 20px) !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+#appointmentModal.is-create .appointment-field--date { display: none !important; }
 
 #appointmentModal #hour_select,
 #appointmentModal #minute_select {
@@ -5098,6 +5138,7 @@ body #appointmentModal.is-create .appointment-total-summary {
 }
 
 #appointmentModal.is-edit:not(.is-readonly) .type-toggle-container,
+#appointmentModal.is-edit:not(.is-readonly) #appointment_date,
 #appointmentModal.is-edit:not(.is-readonly) .time-select-group,
 #appointmentModal.is-edit:not(.is-readonly) .duration-input-wrap,
 #appointmentModal.is-edit:not(.is-readonly) .operator-segmented,
@@ -5121,6 +5162,7 @@ body #appointmentModal.is-create .appointment-total-summary {
 
 @media (prefers-reduced-motion: reduce) {
   #appointmentModal.is-edit:not(.is-readonly) .type-toggle-container,
+  #appointmentModal.is-edit:not(.is-readonly) #appointment_date,
   #appointmentModal.is-edit:not(.is-readonly) .time-select-group,
   #appointmentModal.is-edit:not(.is-readonly) .duration-input-wrap,
   #appointmentModal.is-edit:not(.is-readonly) .operator-segmented,
