@@ -18,7 +18,7 @@
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chiron-sung-hk-webfont/css/vf.css">
 
-  <link rel="stylesheet" href="styles.css?v=243">
+  <link rel="stylesheet" href="styles.css?v=244">
 
 
 </head>
@@ -909,6 +909,13 @@
             appointmentModal.classList.toggle('is-create', mode === 'create');
             appointmentModal.classList.toggle('is-edit', mode === 'edit');
             appointmentModal.classList.toggle('is-blocked', mode === 'blocked');
+            // 日期欄只在編輯既有事件時顯示；新增（含切到不約時段變成 is-blocked）都不要出現。
+            const editingExisting = !!(eventIdInput && eventIdInput.value);
+            appointmentModal.classList.toggle('has-edit-date', editingExisting);
+            if (!editingExisting) {
+              const dateInput = document.getElementById('appointment_date');
+              if (dateInput) dateInput.value = '';
+            }
           }
 
           // 既有預約彈窗：把左側「預約資訊」欄位鎖成唯讀（不含右側結帳區/金額/重置/刪除/儲存）。
@@ -2738,7 +2745,7 @@
             const selectedMinute = parseInt(document.getElementById('minute_select').value, 10);
             const dateInput = document.getElementById('appointment_date');
             const appointmentModalEl = document.getElementById('appointmentModal');
-            const selectedYmd = appointmentModalEl && !appointmentModalEl.classList.contains('is-create')
+            const selectedYmd = appointmentModalEl && appointmentModalEl.classList.contains('has-edit-date')
               ? (dateInput?.value || '')
               : '';
             if (/^\d{4}-\d{2}-\d{2}$/.test(selectedYmd)) {

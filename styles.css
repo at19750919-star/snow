@@ -3752,7 +3752,12 @@ body #appointmentModal .settlement-section .price-item--suggested {
 
 #appointmentModal .appointment-field--date,
 #appointmentModal.is-edit .appointment-field--date,
-#appointmentModal.is-blocked .appointment-field--date {
+#appointmentModal.is-blocked .appointment-field--date,
+#appointmentModal.is-create .appointment-field--date {
+  display: none !important;
+}
+
+#appointmentModal.has-edit-date .appointment-field--date {
   display: flex !important;
   flex-direction: row;
   align-items: center;
@@ -3782,8 +3787,6 @@ body #appointmentModal .settlement-section .price-item--suggested {
   line-height: 1.2 !important;
   font-variant-numeric: tabular-nums;
 }
-
-#appointmentModal.is-create .appointment-field--date { display: none !important; }
 
 #appointmentModal #hour_select,
 #appointmentModal #minute_select {
@@ -5138,7 +5141,7 @@ body #appointmentModal.is-create .appointment-total-summary {
 }
 
 #appointmentModal.is-edit:not(.is-readonly) .type-toggle-container,
-#appointmentModal.is-edit:not(.is-readonly) #appointment_date,
+#appointmentModal.has-edit-date:not(.is-readonly) #appointment_date,
 #appointmentModal.is-edit:not(.is-readonly) .time-select-group,
 #appointmentModal.is-edit:not(.is-readonly) .duration-input-wrap,
 #appointmentModal.is-edit:not(.is-readonly) .operator-segmented,
@@ -5162,7 +5165,7 @@ body #appointmentModal.is-create .appointment-total-summary {
 
 @media (prefers-reduced-motion: reduce) {
   #appointmentModal.is-edit:not(.is-readonly) .type-toggle-container,
-  #appointmentModal.is-edit:not(.is-readonly) #appointment_date,
+  #appointmentModal.has-edit-date:not(.is-readonly) #appointment_date,
   #appointmentModal.is-edit:not(.is-readonly) .time-select-group,
   #appointmentModal.is-edit:not(.is-readonly) .duration-input-wrap,
   #appointmentModal.is-edit:not(.is-readonly) .operator-segmented,
@@ -6321,4 +6324,21 @@ body #appointmentModal.is-create #submit-btn {
     grid-template-columns: 1fr !important;
     grid-template-rows: none;
   }
+}
+
+/* 日期欄只在編輯既有事件（.has-edit-date）顯示。
+   必須放在所有 is-create .appointment-field { display:flex } 之後，
+   否則新增模式同等特異度的後段規則會把日期欄重新顯示，擠壓項目／洗髮按鈕。
+   新增切到「不約時段」會變成 is-blocked 而不是 is-create，也一律隱藏。 */
+body #appointmentModal .appointment-field.appointment-field--date {
+  display: none !important;
+}
+
+body #appointmentModal.has-edit-date .appointment-field.appointment-field--date {
+  display: flex !important;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
 }
