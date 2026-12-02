@@ -279,3 +279,50 @@ test('getEvents 回傳 line_user_id 與來源，前端才帶得出原本身分',
   assert.equal(byName.Jack.source, 'LINE');
   assert.equal(byName['店內客'].line_user_id, '');
 });
+
+test('getEvents 回傳 cut_price、amount、total_amount，拖曳／編輯舊單送回不清空剪髮金額', () => {
+  const paidRow = row(19888, 2, '2026-10-26 14:00', '王小明', {
+    '顧客電話': "'0912-345678",
+    '服務項目': '剪髮',
+    '金額': 450,
+    '剪髮金額': 450,
+    '總金額': 500,
+    '輸入人': '店長'
+  });
+  const s = setup([paidRow]);
+  const events = JSON.parse(s.ctx.doGet({ parameter: { action: 'getEvents' } }));
+  assert.equal(events.length, 1);
+  const ep = events[0].extendedProps;
+  assert.equal(ep.cut_price, 450);
+  assert.equal(ep.amount, 450);
+  assert.equal(ep.total_amount, 500);
+
+  // 模擬前端拖曳／編輯舊單後將 extendedProps 原值送回 doEdit
+  const res = s.post({
+    action: 'edit',
+    id: events[0].id,
+    operator_name: ep.entered_by,
+    employee_id: events[0].resourceId,
+    start: '2026-10-26T15:00:00',
+    appointment_type: ep.appointment_type || 'normal',
+    customer_name: ep.customer_name,
+    customer_phone: '0912345678',
+    service_id: ep.service_id,
+    cut_price: ep.cut_price || '',
+    amount: ep.amount !== undefined && ep.amount !== null ? String(ep.amount) : '',
+    total_amount: ep.total_amount,
+    assistant_id: ep.assistant_id || '',
+    notes: '改時間測試',
+    duration: 15,
+    dye_color: ep.dye_color || '',
+    pax: ep.pax || 1,
+    orig_start: '2026-10-26 14:00',
+    orig_employee_id: '2',
+    orig_line_user_id: ''
+  });
+  assert.equal(res.status, 'success');
+  const updated = s.main.values[1];
+  assert.equal(updated[COL['剪髮金額']], 450);
+  assert.equal(updated[COL['金額']], '450');
+  assert.equal(updated[COL['總金額']], 500);
+});
