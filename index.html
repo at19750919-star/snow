@@ -18,7 +18,7 @@
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chiron-sung-hk-webfont/css/vf.css">
 
-  <link rel="stylesheet" href="styles.css?v=244">
+  <link rel="stylesheet" href="styles.css?v=245">
 
 
 </head>
@@ -1496,9 +1496,15 @@
                 const badgeText = svcList.join('');
                 const badgeKey = (svcList && svcList[0]) ? svcList[0] : '預';
                 const badgeCls = svcClassMap[badgeKey] || 'svc-default';
-                // 第二顆勳章：洗頭。按摩洗＝實心「按」、基礎洗＝空心「洗」、不洗＝虛線斜槓；沒資料不顯示。
+                // 第二顆勳章：洗頭。按摩洗＝實心「按」（客人有指定助理就加姓：「按陳」「按曹」）、基礎洗＝空心「洗」、不洗＝虛線斜槓；沒資料不顯示。
                 const wash = washFromNotes(ep.notes);
                 const washBadge = { massage: ['按', 'wash-massage', '按摩洗'], basic: ['洗', 'wash-basic', '基礎洗'], none: ['洗', 'wash-none', '不洗'] }[wash];
+                const washAssistant = wash === 'massage' ? washAssistantFromNotes(ep.notes) : '';
+                if (washAssistant) {
+                  washBadge[0] += washAssistant.charAt(0);
+                  washBadge[1] += ' has-assistant';
+                  washBadge[2] += '，指定' + washAssistant;
+                }
                 const washHtml = washBadge ? `<span class="evt-svc evt-wash ${washBadge[1]}" title="${washBadge[2]}">${washBadge[0]}</span>` : '';
                 const servicesHtml = `<span class="evt-svc ${badgeCls}">${badgeText}</span>${washHtml}`;
                 const operator = safeTrim(ep.entered_by);
@@ -1617,6 +1623,11 @@
             const m = String(raw == null ? '' : raw).match(WASH_TAG_RE);
             if (!m) return '';
             return m[1] === '按摩洗' ? 'massage' : m[1] === '不洗' ? 'none' : 'basic';
+          }
+          // LINE 客人選的助理接在洗頭標記後面：「加購：按摩洗 +150 助理：陳翎」；都可以就不顯示。
+          function washAssistantFromNotes(raw) {
+            const m = String(raw == null ? '' : raw).match(/助理：(陳翎|曹家[臻溱])/);
+            return m ? m[1] : '';
           }
           function stripWashTag(raw) {
             return String(raw == null ? '' : raw).replace(WASH_TAG_RE, '').trim();

@@ -991,6 +991,13 @@ body {
   color: #3a4660;
 }
 
+/* 有指定助理時是兩個字（按陳／按曹），只放寬、不改高度 */
+.evt-svc.wash-massage.has-assistant {
+  width: auto;
+  min-width: 36px;
+  padding: 0 3px;
+}
+
 #calendar .fc-event.sty-1 .evt-svc.wash-massage { color: var(--stylist-1-bg); }
 #calendar .fc-event.sty-2 .evt-svc.wash-massage { color: var(--stylist-2-bg); }
 #calendar .fc-event.sty-3 .evt-svc.wash-massage { color: var(--stylist-3-bg); }
